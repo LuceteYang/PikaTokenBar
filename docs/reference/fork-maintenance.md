@@ -126,6 +126,14 @@ forward-scan 규칙은 **기본값이 있는 첫 함수형 파라미터**에 tra
 `git diff $(git merge-base HEAD upstream/main) HEAD -- <파일>` 로 포크가 실제로 바꾼 것이 있는지 본다 —
 비어 있거나 이전 머지 커밋만 나오면 포크 변경이 아니다.
 
+**5. 문장 속 앱 이름은 누수 게이트를 빠져나간다** (2026-12-15 #474 동기화에서 확인). upstream 의
+로그인 승인 안내가 "Allow PokeTokenBar in System Settings…" 처럼 앱 이름을 번역 문장 안에 박아 들어왔다.
+게이트 패턴 `"PokeTokenBar[/"]` 는 경로·리터럴만 보므로 문장 속 이름은 통과하고, 사용자는 시스템 설정
+목록에 없는 이름을 찾게 된다. 사용자가 **그 이름으로 무언가를 찾아야 하는** 문구는
+`AppIdentity.executableName` 을 보간한다(`AppIdentityTests.testLoginApprovalHintNamesThisApp`).
+머지 후 `git diff <직전 태그>..HEAD -- Sources/PokeTokenBar/Core/Localization.swift | grep PokeTokenBar` 로
+새 문구를 훑는다. 세이브 파일 문구·파일명(`SaveTransfer`)은 원본과의 세이브 호환이 걸려 있어 의도적으로 둔다.
+
 ## 범위를 바꿀 때 (1세대 → 다른 범위)
 
 `PokemonAssets.animatedSpeciesIDs` 하나가 네 곳에 작용한다: 부화 후보 질의(GraphQL `_lte`/`_gt`),

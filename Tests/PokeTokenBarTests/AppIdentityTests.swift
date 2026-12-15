@@ -36,6 +36,16 @@ final class AppIdentityTests: XCTestCase {
         XCTAssertEqual(LoginItem.plistName, AppIdentity.loginAgentPlistName)
     }
 
+    /// 승인 안내는 시스템 설정의 로그인 항목에서 찾을 이름을 알려준다 — 원본 이름이면 사용자는
+    /// 목록에 없는 앱을 찾는다. 누수 게이트의 `"PokeTokenBar[/"]` 는 문장 속 이름을 못 잡는다.
+    func testLoginApprovalHintNamesThisApp() {
+        for language in AppLanguage.allCases {
+            let hint = L(language).launchAtLoginApprovalHint
+            XCTAssertTrue(hint.contains(AppIdentity.executableName), "\(language): \(hint)")
+            XCTAssertFalse(hint.contains("PokeTokenBar"), "\(language): \(hint)")
+        }
+    }
+
     func testSupportDirectoryIsNotSharedWithUpstream() {
         let path = AppIdentity.supportDirectory.path
         XCTAssertTrue(path.hasSuffix("/PikaTokenBar"))
