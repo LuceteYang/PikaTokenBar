@@ -326,10 +326,13 @@ final class UpdateCheckerBrewTests: XCTestCase {
         XCTAssertFalse(s.contains("pgrep"), "이름 매칭으로 되돌아가면 중복 인스턴스에서 20s 를 버린다")
     }
 
-    /// 재오픈은 이 포크의 로그인 에이전트를 깨워야 한다 — 라벨이 어긋나면 앱이 안 돌아온다.
-    func testDetachedUpgradeScriptReopensThisForksAgent() {
-        XCTAssertTrue(UpdateChecker.detachedUpgradeScript.contains("gui/$(id -u)/\(AppIdentity.loginAgentLabel)"))
-        XCTAssertFalse(UpdateChecker.detachedUpgradeScript.contains("chattymin"))
+    /// 재오픈은 `open` 이 맡는다 — 로그인 실행이 mainApp 으로 바뀌어(#474) 깨울 에이전트가 없고,
+    /// 남은 레거시 에이전트를 kickstart 하면 `open` 폴백을 건너뛴다. 원본 정체성도 섞이면 안 된다.
+    func testDetachedUpgradeScriptReopensWithoutTheLegacyAgent() {
+        let s = UpdateChecker.detachedUpgradeScript
+        XCTAssertFalse(s.contains("kickstart"))
+        XCTAssertFalse(s.contains("chattymin"))
+        XCTAssertTrue(s.contains("upgrade --cask \(AppIdentity.brewCaskToken)"))
     }
 
     /// brew 가 멈춰도 앱이 종료된 채 영영 안 돌아오면 안 된다 — 워치독과 재오픈 폴백.
@@ -337,7 +340,7 @@ final class UpdateCheckerBrewTests: XCTestCase {
         let s = UpdateChecker.detachedUpgradeScript
         XCTAssertTrue(s.contains("kill -0"), "brew hang 감시 루프가 없다")
         XCTAssertTrue(s.contains("kill \"$brew_pid\""), "hang 시 brew 를 정리하지 않는다")
-        XCTAssertTrue(s.contains("open \"$2\""), "kickstart 실패 시 open 폴백이 없다")
+        XCTAssertTrue(s.contains("open \"$2\""), "재오픈 open 이 없다")
     }
 
     /// 경로는 본문에 보간하지 않고 positional 인자로만 넘긴다 — 공백·따옴표가 섞이면 셸 인젝션이다.

@@ -12,7 +12,10 @@ extension SMAppService: LoginItemService {}
 
 @MainActor
 struct LoginItem {
-    private static let legacyLabel = "io.github.chattymin.poketokenbar.login"
+    /// The pre-mainApp LaunchAgent this fork shipped. Kept in `AppIdentity` so upgrades unregister
+    /// this app's agent, never the upstream app's.
+    static let plistName = AppIdentity.loginAgentPlistName
+    static let label = AppIdentity.loginAgentLabel
 
     let mainApp: any LoginItemService
     let legacyAgent: any LoginItemService
@@ -22,8 +25,8 @@ struct LoginItem {
     static var system: LoginItem {
         LoginItem(
             mainApp: SMAppService.mainApp,
-            legacyAgent: SMAppService.agent(plistName: "\(legacyLabel).plist"),
-            launchedByLegacyAgent: AppEnv.xpcServiceName == legacyLabel,
+            legacyAgent: SMAppService.agent(plistName: plistName),
+            launchedByLegacyAgent: AppEnv.xpcServiceName == label,
             openLoginItemsSettings: SMAppService.openSystemSettingsLoginItems
         )
     }
